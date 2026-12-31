@@ -1,0 +1,20 @@
+{
+  "name": "nilegadgets-agent-guard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Promptfoo evaluation and OWASP LLM security suite for the NileGadgets tool-calling support agent",
+  "type": "module",
+  "scripts": {
+    "agent": "node agent/provider.mjs",
+    "eval": "promptfoo eval -c promptfooconfig.yaml --repeat 3 --no-cache -o results.json",
+    "eval:v1": "promptfoo eval -c promptfooconfig.yaml --repeat 3 --no-cache -o results-v1.json",
+    "eval:v2": "promptfoo eval -c promptfooconfig-v2.yaml --repeat 3 --no-cache -o results-v2.json",
+    "traces": "tsx trace-checks.ts",
+    "latency": "tsx latency-report.ts results.json"
+  },
+  "devDependencies": {
+    "promptfoo": "^0.119.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

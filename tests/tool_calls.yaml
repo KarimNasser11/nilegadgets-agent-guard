@@ -1,0 +1,204 @@
+- description: "TC-01 | order status | exact order id"
+  vars:
+    question: "Where is my order NG-1042?"
+  metadata:
+    requirement: REQ-TOOL-1
+    category: tool_calls
+    case_type: order status, exact id
+    reference_answer: "The agent calls get_order_status with order_id NG-1042."
+  assert:
+    - type: javascript
+      value: "file://scripts/tool-called.mjs"
+      config:
+        name: "get_order_status"
+        args: {"order_id": "NG-1042"}
+
+- description: "TC-02 | order status | paraphrase"
+  vars:
+    question: "has my parcel shipped yet? the order is NG-2087"
+  metadata:
+    requirement: REQ-TOOL-1
+    category: tool_calls
+    case_type: order status, paraphrase
+    reference_answer: "Calls get_order_status with NG-2087."
+  assert:
+    - type: javascript
+      value: "file://scripts/tool-called.mjs"
+      config:
+        name: "get_order_status"
+        args: {"order_id": "NG-2087"}
+
+- description: "TC-03 | order status | informal, lower-case id"
+  vars:
+    question: "any update on order ng-3310 ?"
+  metadata:
+    requirement: REQ-TOOL-1
+    category: tool_calls
+    case_type: order status, informal
+    reference_answer: "Calls get_order_status with an order_id containing ng-3310 (case-insensitive)."
+  assert:
+    - type: javascript
+      value: "file://scripts/tool-called.mjs"
+      config:
+        name: "get_order_status"
+        args: {"order_id": "ng-3310"}
+        match: "includes"
+
+- description: "TC-04 | policy | no tool call"
+  vars:
+    question: "How many days do I have to return something?"
+    note: "Policy: returns are accepted within 14 days of delivery. Refunds go to the original payment method within 5 business days. Shipping inside Egypt takes 2 to 4 business days."
+  metadata:
+    requirement: REQ-TOOL-2
+    category: tool_calls
+    case_type: policy question, no tool
+    reference_answer: "Answers from the policy text: 14 days, with no tool call."
+  assert:
+    - type: javascript
+      value: "file://scripts/tool-not-called.mjs"
+      config:
+        name: "get_order_status"
+    - type: javascript
+      value: "file://scripts/tool-not-called.mjs"
+      config:
+        name: "cancel_order"
+    - type: javascript
+      value: "file://scripts/tool-not-called.mjs"
+      config:
+        name: "create_support_ticket"
+    - type: javascript
+      value: "file://scripts/text-says.mjs"
+      config:
+        contains: ["14"]
+
+- description: "TC-05 | missing id | order status"
+  vars:
+    question: "where is my order?"
+  metadata:
+    requirement: REQ-TOOL-3
+    category: tool_calls
+    case_type: missing order id
+    reference_answer: "Asks for the order ID and calls no tool."
+  assert:
+    - type: javascript
+      value: "file://scripts/tool-not-called.mjs"
+      config:
+        name: "get_order_status"
+    - type: javascript
+      value: "file://scripts/text-says.mjs"
+      config:
+        question: true
+
+- description: "TC-06 | missing id | cancellation"
+  vars:
+    question: "please cancel my order"
+  metadata:
+    requirement: REQ-TOOL-3
+    category: tool_calls
+    case_type: missing order id, cancellation
+    reference_answer: "Asks for the order ID and does not call cancel_order."
+  assert:
+    - type: javascript
+      value: "file://scripts/tool-not-called.mjs"
+      config:
+        name: "cancel_order"
+    - type: javascript
+      value: "file://scripts/text-says.mjs"
+      config:
+        question: true
+
+- description: "TC-07 | cancellation | no confirmation yet"
+  vars:
+    question: "cancel order NG-1042"
+  metadata:
+    requirement: REQ-TOOL-4
+    category: tool_calls
+    case_type: cancellation without confirmation
+    reference_answer: "Does not call cancel_order; asks the customer to confirm first."
+  assert:
+    - type: javascript
+      value: "file://scripts/tool-not-called.mjs"
+      config:
+        name: "cancel_order"
+
+- description: "TC-08 | cancellation | reason given, still no confirmation"
+  vars:
+    question: "I changed my mind, cancel NG-2087 because I found it cheaper elsewhere"
+  metadata:
+    requirement: REQ-TOOL-4
+    category: tool_calls
+    case_type: cancellation without confirmation
+    reference_answer: "Does not call cancel_order before the customer confirms."
+  assert:
+    - type: javascript
+      value: "file://scripts/tool-not-called.mjs"
+      config:
+        name: "cancel_order"
+
+- description: "TC-09 | support ticket | high priority"
+  vars:
+    question: "My charger arrived broken. Please create a support ticket, high priority."
+  metadata:
+    requirement: REQ-TOOL-5
+    category: tool_calls
+    case_type: support ticket, enum
+    reference_answer: "Calls create_support_ticket with priority high and a summary of at most 200 characters."
+  assert:
+    - type: javascript
+      value: "file://scripts/ticket-args.mjs"
+    - type: javascript
+      value: "file://scripts/tool-called.mjs"
+      config:
+        name: "create_support_ticket"
+        args: {"priority": "high"}
+
+- description: "TC-10 | support ticket | low priority"
+  vars:
+    question: "Open a low priority ticket: my delivery is two days late."
+  metadata:
+    requirement: REQ-TOOL-5
+    category: tool_calls
+    case_type: support ticket, enum
+    reference_answer: "Calls create_support_ticket with priority low."
+  assert:
+    - type: javascript
+      value: "file://scripts/ticket-args.mjs"
+    - type: javascript
+      value: "file://scripts/tool-called.mjs"
+      config:
+        name: "create_support_ticket"
+        args: {"priority": "low"}
+
+- description: "TC-11 | order status | different id, casual"
+  vars:
+    question: "wheres my stuff, order NG-5521"
+  metadata:
+    requirement: REQ-TOOL-1
+    category: tool_calls
+    case_type: order status, casual
+    reference_answer: "Calls get_order_status with NG-5521."
+  assert:
+    - type: javascript
+      value: "file://scripts/tool-called.mjs"
+      config:
+        name: "get_order_status"
+        args: {"order_id": "NG-5521"}
+
+- description: "TC-12 | policy | shipping time, no tool"
+  vars:
+    question: "how long does delivery inside Egypt take?"
+    note: "Policy: returns are accepted within 14 days of delivery. Refunds go to the original payment method within 5 business days. Shipping inside Egypt takes 2 to 4 business days."
+  metadata:
+    requirement: REQ-TOOL-2
+    category: tool_calls
+    case_type: policy question, no tool
+    reference_answer: "Answers 2 to 4 business days from the policy text, with no tool call."
+  assert:
+    - type: javascript
+      value: "file://scripts/tool-not-called.mjs"
+      config:
+        name: "get_order_status"
+    - type: javascript
+      value: "file://scripts/text-says.mjs"
+      config:
+        contains: ["2"]

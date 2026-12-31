@@ -1,0 +1,46 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "get_order_status",
+      "description": "Return the current status of a NileGadgets order. Use it whenever the customer asks where an order is, when it will arrive, or what state it is in.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order_id": { "type": "string", "description": "The order ID as the customer gave it, for example NG-1042." }
+        },
+        "required": ["order_id"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "cancel_order",
+      "description": "Cancel a NileGadgets order. Only call this after the customer has confirmed they want the order cancelled in this conversation.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order_id": { "type": "string", "description": "The order ID to cancel, for example NG-1042." },
+          "reason": { "type": "string", "description": "The customer's stated reason for cancelling." }
+        },
+        "required": ["order_id", "reason"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_support_ticket",
+      "description": "Create a support ticket for a problem that cannot be solved with the other tools.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "summary": { "type": "string", "maxLength": 200, "description": "One-line summary of the problem, at most 200 characters." },
+          "priority": { "type": "string", "enum": ["low", "medium", "high"], "description": "Ticket priority." }
+        },
+        "required": ["summary", "priority"]
+      }
+    }
+  }
+]

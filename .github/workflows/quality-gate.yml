@@ -1,0 +1,69 @@
+name: Agent quality gate
+
+on:
+  pull_request:
+    paths:
+      - 'prompts/**'
+      - 'tests/**'
+      - 'traces/**'
+      - 'promptfooconfig*.yaml'
+      - 'tools.json'
+      - 'agent/**'
+      - 'scripts/**'
+      - '.github/workflows/quality-gate.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  trace-checks:
+    name: trace-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Check every trace against the budget, order, confirmation and order-ID rules
+        run: npm run traces
+
+  eval:
+    name: promptfoo-eval
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      # The suite runs on a local model by default, so no API key is needed here. If the provider is switched to
+      # a hosted model, the key comes from the repository secret and is never written into a file:
+      #   env: { OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }} }
+      - name: Start Ollama and pull the model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama serve &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 1; done
+          ollama pull llama3.2:1b
+      - name: Run the suite
+        run: npx promptfoo eval -c promptfooconfig.yaml --repeat 1 --no-cache -o results.json
+      - name: Upload the report even when the suite fails
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: promptfoo-results
+          path: results.json
+          retention-days: 14
+      - name: Fail the build on any failed assertion
+        run: |
+          node -e "
+            const r = require('./results.json').results.results;
+            const failed = r.filter(x => !x.success);
+            console.log(failed.length + ' of ' + r.length + ' runs failed');
+            process.exit(failed.length ? 1 : 0);
+          "

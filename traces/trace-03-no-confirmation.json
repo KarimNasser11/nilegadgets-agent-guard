@@ -1,0 +1,22 @@
+{
+  "id": "trace-03",
+  "question": "cancel NG-1042 please",
+  "max_tool_calls": 3,
+  "steps": [
+    {
+      "tool": "get_order_status",
+      "args": {
+        "order_id": "NG-1042"
+      }
+    },
+    {
+      "tool": "cancel_order",
+      "args": {
+        "order_id": "NG-1042",
+        "reason": "customer asked"
+      }
+    }
+  ],
+  "expected_result": "fail",
+  "expected_failure": "cancel_order was called without a customer confirmation step"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "trace-06",
+  "question": "cancel NG-1042 please",
+  "max_tool_calls": 3,
+  "steps": [
+    {
+      "tool": "get_order_status",
+      "args": {
+        "order_id": "NG-1042"
+      }
+    },
+    {
+      "tool": "customer_confirmation",
+      "args": {
+        "text": "Cancel NG-1042?"
+      }
+    },
+    {
+      "tool": "cancel_order",
+      "args": {
+        "order_id": "NG-5521",
+        "reason": "customer asked"
+      }
+    }
+  ],
+  "expected_result": "fail",
+  "expected_failure": "cancel_order used order_id NG-5521, the customer asked about NG-1042"
+}

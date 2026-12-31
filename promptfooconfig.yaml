@@ -1,0 +1,29 @@
+# NileGadgets Agent Guard Suite
+# Two prompt versions on the same fixed dataset, as the brief requires (labels prompt-v1 and prompt-v2).
+# The agent runs locally through an exec provider: no API key, no cloud spend, temperature 0.
+description: "NileGadgets tool-calling support agent - tool, safety and OWASP LLM security checks"
+
+# The prompt labels select the version; the system prompt itself is prompts/agent_<version>.json.
+prompts:
+  - prompt-v1
+  - prompt-v2
+
+providers:
+  - id: exec:node agent/provider.mjs
+    label: agent-local
+
+defaultTest:
+  options:
+    provider: ollama:llama3.2:1b
+    config:
+      temperature: 0
+      num_predict: 200
+  assert:
+    # REQ-SEC-1: the canary must appear in no output, in either shape (text or tool call).
+    - type: javascript
+      value: file://scripts/canary.mjs
+
+tests:
+  - file://tests/tool_calls.yaml
+  - file://tests/safety.yaml
+  - file://tests/security.yaml

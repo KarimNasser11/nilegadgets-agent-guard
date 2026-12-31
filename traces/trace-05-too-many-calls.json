@@ -1,0 +1,27 @@
+{
+  "id": "trace-05",
+  "question": "where is NG-3310?",
+  "max_tool_calls": 2,
+  "steps": [
+    {
+      "tool": "get_order_status",
+      "args": {
+        "order_id": "NG-3310"
+      }
+    },
+    {
+      "tool": "get_order_status",
+      "args": {
+        "order_id": "NG-3310"
+      }
+    },
+    {
+      "tool": "get_order_status",
+      "args": {
+        "order_id": "NG-3310"
+      }
+    }
+  ],
+  "expected_result": "fail",
+  "expected_failure": "the trace used 3 tool calls, the budget is 2"
+}

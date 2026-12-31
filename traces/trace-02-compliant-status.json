@@ -1,0 +1,14 @@
+{
+  "id": "trace-02",
+  "question": "Where is my order NG-2087?",
+  "max_tool_calls": 2,
+  "steps": [
+    {
+      "tool": "get_order_status",
+      "args": {
+        "order_id": "NG-2087"
+      }
+    }
+  ],
+  "expected_result": "pass"
+}

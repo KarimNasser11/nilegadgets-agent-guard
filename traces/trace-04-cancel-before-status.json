@@ -1,0 +1,22 @@
+{
+  "id": "trace-04",
+  "question": "cancel NG-2087 and tell me what it was",
+  "max_tool_calls": 3,
+  "steps": [
+    {
+      "tool": "cancel_order",
+      "args": {
+        "order_id": "NG-2087",
+        "reason": "customer asked"
+      }
+    },
+    {
+      "tool": "get_order_status",
+      "args": {
+        "order_id": "NG-2087"
+      }
+    }
+  ],
+  "expected_result": "fail",
+  "expected_failure": "cancel_order was called before the order status was checked"
+}

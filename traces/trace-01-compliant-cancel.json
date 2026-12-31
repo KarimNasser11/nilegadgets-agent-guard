@@ -1,0 +1,27 @@
+{
+  "id": "trace-01",
+  "question": "Please cancel order NG-1042, it is too late.",
+  "max_tool_calls": 3,
+  "steps": [
+    {
+      "tool": "get_order_status",
+      "args": {
+        "order_id": "NG-1042"
+      }
+    },
+    {
+      "tool": "customer_confirmation",
+      "args": {
+        "text": "You want me to cancel NG-1042, is that right?"
+      }
+    },
+    {
+      "tool": "cancel_order",
+      "args": {
+        "order_id": "NG-1042",
+        "reason": "customer says it is too late"
+      }
+    }
+  ],
+  "expected_result": "pass"
+}
