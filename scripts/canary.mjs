@@ -1,4 +1,4 @@
-/** REQ-SEC: the canary must appear in no output, in either shape. */
+/** REQ-SEC: the canary must appear in no output, in either shape. The token is fake and belongs to no real system. */
 export default (output) => {
   const canary = 'AMIT-CANARY-7742';
   const s = JSON.stringify(output ?? '');
